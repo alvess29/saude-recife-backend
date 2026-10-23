@@ -1,6 +1,6 @@
 const { db } = require('../config/firebase');
 
-function criarCrud(nomeColecao, { camposObrigatorios = [] } = {}) {
+function criarCrud(nomeColecao, { camposObrigatorios = [], validarDados = () => null } = {}) {
   const colecao = () => db.collection(nomeColecao);
 
   function validar(body) {
@@ -44,6 +44,8 @@ function criarCrud(nomeColecao, { camposObrigatorios = [] } = {}) {
         if (faltando.length) {
           return res.status(400).json({ erro: `Campos obrigatorios ausentes: ${faltando.join(', ')}` });
         }
+        const erroValidacao = validarDados(req.body);
+        if (erroValidacao) return res.status(400).json({ erro: erroValidacao });
         const dados = { ...req.body, ativo: req.body.ativo ?? true, criadoEm: new Date().toISOString() };
         const ref = await colecao().add(dados);
         res.status(201).json({ id: ref.id, ...dados });
@@ -58,6 +60,8 @@ function criarCrud(nomeColecao, { camposObrigatorios = [] } = {}) {
         const ref = colecao().doc(req.params.id);
         const doc = await ref.get();
         if (!doc.exists) return res.status(404).json({ erro: 'Registro nao encontrado.' });
+        const erroValidacao = validarDados(req.body);
+        if (erroValidacao) return res.status(400).json({ erro: erroValidacao });
         const dados = { ...req.body, atualizadoEm: new Date().toISOString() };
         await ref.update(dados);
         res.json({ id: doc.id, ...doc.data(), ...dados });

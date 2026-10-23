@@ -1,5 +1,6 @@
 const { auth, db } = require('../../config/firebase');
 const { USUARIOS, PACIENTES, PROFISSIONAIS } = require('../../config/collections');
+const { cpfValido, emailValido } = require('../../utils/validacoes');
 
 function somenteDigitos(texto) {
   return String(texto || '').replace(/\D/g, '');
@@ -11,12 +12,15 @@ async function registrarPaciente(req, res) {
   if (!nome || !email || !senha || !cpf) {
     return res.status(400).json({ erro: 'nome, email, senha e cpf sao obrigatorios.' });
   }
+  if (!emailValido(email)) {
+    return res.status(400).json({ erro: 'E-mail invalido.' });
+  }
   if (senha.length < 6) {
     return res.status(400).json({ erro: 'A senha deve ter pelo menos 6 caracteres.' });
   }
 
   const cpfNormalizado = somenteDigitos(cpf);
-  if (cpfNormalizado.length !== 11) {
+  if (!cpfValido(cpfNormalizado)) {
     return res.status(400).json({ erro: 'CPF invalido. Informe os 11 digitos.' });
   }
 
@@ -69,6 +73,9 @@ async function registrarContaEquipe(req, res) {
   }
   if (!nome || !email || !senha) {
     return res.status(400).json({ erro: 'nome, email e senha sao obrigatorios.' });
+  }
+  if (!emailValido(email)) {
+    return res.status(400).json({ erro: 'E-mail invalido.' });
   }
 
   try {

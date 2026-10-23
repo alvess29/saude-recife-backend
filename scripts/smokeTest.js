@@ -85,7 +85,7 @@ async function main() {
       token: tokenAdmin,
       corpo: {
         nome: `Clinica Teste ${sufixo}`,
-        cnpj: `00.000.000/0001-${sufixo % 100}`,
+        cnpj: `00.000.000/0001-${String(sufixo % 100).padStart(2, '0')}`,
         endereco: 'Rua de Teste, 123',
         telefone: '(81) 90000-0000',
         email: `clinica${sufixo}@teste.com`,
@@ -129,7 +129,7 @@ async function main() {
   await passo('Cadastrar paciente de teste', () =>
     api('/auth/registrar-paciente', {
       metodo: 'POST',
-      corpo: { nome: 'Paciente Teste', email: emailPaciente, senha: 'SenhaTeste123', cpf: `${sufixo}` },
+      corpo: { nome: 'Paciente Teste', email: emailPaciente, senha: 'SenhaTeste123', cpf: `${sufixo}`.slice(0, 11) },
     })
   );
 

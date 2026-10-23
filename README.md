@@ -20,7 +20,7 @@ de dados e Firebase Authentication para login).
 backend/
 ├── src/
 │   ├── config/         conexao com Firebase, nomes das colecoes
-│   ├── middleware/     autenticacao (verifica token) e controle de perfil
+│   ├── middleware/     autenticacao (verifica token), controle de perfil e limites de requisicao
 │   ├── modules/        um modulo por recurso (routes + controller)
 │   │   ├── auth/             login, cadastro de pacientes e contas da equipe
 │   │   ├── clinicas/         cadastro e consulta de clinicas
@@ -29,8 +29,9 @@ backend/
 │   │   ├── disponibilidades/ horarios de atendimento do profissional
 │   │   ├── agendamentos/     agendar, listar e cancelar consultas
 │   │   └── triagem/          pre-triagem com IA
-│   ├── utils/          crudFactory (CRUD generico) e fusoHorario (horario de Recife)
+│   ├── utils/          crudFactory (CRUD generico), validacoes (CPF, CNPJ, e-mail) e fusoHorario (horario de Recife)
 │   └── server.js       ponto de entrada
+├── openapi.json        documentacao da API (OpenAPI 3), exibida em /api/docs
 └── scripts/
     ├── criarAdmin.js   cria o primeiro administrador do sistema
     └── smokeTest.js    teste automatizado de ponta a ponta
@@ -69,6 +70,24 @@ navegador) tambem ficam neste repositorio.
 
 Os requisitos de interface (PWA, responsividade, telas) estao documentados no
 README do [repositorio do frontend](https://github.com/alvess29/saude-recife-frontend).
+
+### Documentacao da API (Swagger)
+
+Com o backend rodando, abra **http://localhost:3000/api/docs**. A pagina mostra
+todos os endpoints (clinicas, especialidades, profissionais, pacientes,
+disponibilidades, agendamentos e triagem), os campos de cada requisicao, as
+respostas e os codigos de erro. Para testar uma rota protegida, clique em
+**Authorize** e informe o token do Firebase (`Bearer <token>`). A especificacao
+fica em `openapi.json` e deve ser atualizada quando uma rota mudar.
+
+### Seguranca e boas praticas HTTP
+
+- Todas as rotas, exceto `/api/saude`, `/api/auth/registrar-paciente` e `/api/auth/resolver-login`, exigem token validado no Firebase e perfil autorizado.
+- `helmet` define cabecalhos de seguranca e `express-rate-limit` limita requisicoes por IP (geral, cadastro e login, e triagem por IA).
+- CORS: por padrao aceita qualquer origem (bom para desenvolvimento). Em producao, defina `CORS_ORIGINS` com o endereco publicado do frontend (varios enderecos separados por virgula).
+- Validacao de entrada: e-mail, CPF (11 digitos) e CNPJ (14 digitos) invalidos retornam `400`; JSON malformado retorna `400`.
+- Codigos usados: `200`, `201`, `400`, `401`, `403`, `404`, `409`, `429` e `500`, sempre com `{ "erro": "mensagem" }`.
+- Depois de baixar esta versao, rode `npm install` para instalar `helmet`, `express-rate-limit` e `swagger-ui-express`.
 
 ## 3. Configurar o Firebase
 
