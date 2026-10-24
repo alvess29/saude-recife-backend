@@ -1,7 +1,7 @@
 const { db } = require('../../config/firebase');
 const { ESPECIALIDADES } = require('../../config/collections');
 
-const MODELO = 'gemini-3.6-flash';
+const MODELO = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
 
 const PROMPT_BASE = `Você é o assistente de pré-triagem do Saúde Recife, um sistema de agendamento de consultas médicas.
 

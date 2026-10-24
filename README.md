@@ -111,10 +111,16 @@ sistema funciona normalmente, só a pré-triagem fica indisponível.
 
 1. Crie uma chave gratuita em https://aistudio.google.com/apikey (só
    precisa de uma conta Google, sem cartão de crédito).
-2. No arquivo `.env` da raiz do backend, adicione:
+2. Se a pasta do backend ainda nao tem um arquivo `.env`, crie um copiando o
+   modelo (`copy .env.example .env` no Windows). No `.env`, preencha:
    ```
    GEMINI_API_KEY=sua-chave-aqui
    ```
+3. Reinicie o backend (o `.env` so e lido na inicializacao). O arquivo `.env`
+   e secreto e ja esta no `.gitignore`: nunca o envie ao GitHub.
+4. (Opcional) O modelo padrao e `gemini-3.6-flash`. Para usar outro, defina
+   `GEMINI_MODEL` no `.env`. Na hospedagem (Render), crie `GEMINI_API_KEY` e,
+   se quiser, `GEMINI_MODEL` em Environment.
 
 Essa funcionalidade usa o `fetch` nativo do Node, por isso é necessário
 **Node 18 ou superior** rodando o backend.
