@@ -185,3 +185,17 @@ curl -X POST "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassw
 
 O checklist passo a passo que cobre os dois repositorios juntos esta no
 README do [frontend](https://github.com/alvess29/saude-recife-frontend).
+
+## 7. Publicar no Render
+
+1. No Render, crie um **Web Service** ligado ao repositorio `saude-recife-backend` (branch `main`).
+2. Configuracao: Runtime **Node**, Build Command `npm install`, Start Command `npm start` e Health Check Path `/api/saude`.
+3. Em **Environment**, crie as variaveis:
+   - `FIREBASE_SERVICE_ACCOUNT_JSON`: conteudo do `serviceAccountKey.json` em uma unica linha. Para gerar, rode na pasta do backend: `node -e "console.log(JSON.stringify(require('./serviceAccountKey.json')))"`.
+   - `GEMINI_API_KEY`: chave da pre-triagem por IA.
+   - `CORS_ORIGINS`: endereco publicado do frontend, sem barra no final (ex.: `https://saude-recife.netlify.app`).
+4. Depois do deploy, teste `https://SEU-SERVICO.onrender.com/api/saude` e a documentacao em `/api/docs`.
+
+Servicos gratuitos costumam hibernar depois de um tempo sem uso, e a primeira
+chamada demora. Abra a URL da API alguns minutos antes de uma apresentacao.
+
