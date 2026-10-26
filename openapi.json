@@ -535,6 +535,90 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "Pacientes"
+        ],
+        "summary": "Excluir paciente",
+        "description": "Somente administrador. Remove a conta de acesso, o perfil e o cadastro do paciente. As consultas confirmadas futuras são canceladas e os horários voltam a ficar disponíveis; consultas passadas ficam no histórico.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Uid do paciente"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paciente excluído",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mensagem": {
+                      "type": "string"
+                    },
+                    "agendamentosCancelados": {
+                      "type": "integer",
+                      "example": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Perfil sem permissão para esta operação",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Paciente não encontrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Erro interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/clinicas": {
@@ -2808,7 +2892,8 @@
               "feminino",
               "masculino",
               "outro"
-            ]
+            ],
+            "description": "Gênero informado (o campo se chama `sexo` no banco)"
           },
           "observacoes": {
             "type": "string"

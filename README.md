@@ -58,6 +58,7 @@ navegador) tambem ficam neste repositorio.
 | Criacao de conta para Profissionais/Equipe | `POST /api/auth/registrar-equipe` |
 | Cadastro de Pacientes pelo Administrador | `POST /api/auth/registrar-paciente` (mesma rota usada no autocadastro) |
 | Edicao de Dados de Pacientes pelo Administrador | `PUT /api/auth/pacientes/:id` |
+| Exclusao de Paciente pelo Administrador | `DELETE /api/auth/pacientes/:id` (remove a conta, o perfil e o cadastro; cancela as consultas confirmadas futuras e libera os horarios; consultas passadas ficam no historico) |
 | Consulta do Perfil Logado | `GET /api/auth/perfil` |
 | Consulta de Clinicas/Profissionais/Especialidades | `GET /api/clinicas`, `/api/profissionais`, `/api/especialidades` |
 | Cadastro de Disponibilidade do Profissional | `POST /api/disponibilidades` (um horário) e `POST /api/disponibilidades/lote` (vários dias e horários de uma vez) |

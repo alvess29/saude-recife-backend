@@ -11,5 +11,6 @@ router.get('/perfil', autenticar, ctrl.perfilAtual);
 router.put('/perfil', autenticar, permitir('paciente'), ctrl.atualizarPerfilPaciente);
 router.get('/pacientes', autenticar, permitir('administrador'), ctrl.listarPacientes);
 router.put('/pacientes/:id', autenticar, permitir('administrador'), ctrl.atualizarPacienteAdmin);
+router.delete('/pacientes/:id', autenticar, permitir('administrador'), ctrl.excluirPaciente);
 
 module.exports = router;

@@ -1,6 +1,7 @@
 const { auth, db } = require('../../config/firebase');
-const { USUARIOS, PACIENTES, PROFISSIONAIS } = require('../../config/collections');
+const { USUARIOS, PACIENTES, PROFISSIONAIS, AGENDAMENTOS, DISPONIBILIDADES } = require('../../config/collections');
 const { cpfValido, emailValido } = require('../../utils/validacoes');
+const { agoraIsoNoFuso } = require('../../utils/fusoHorario');
 
 function somenteDigitos(texto) {
   return String(texto || '').replace(/\D/g, '');
@@ -234,12 +235,53 @@ async function atualizarPacienteAdmin(req, res) {
   }
 }
 
+async function excluirPaciente(req, res) {
+  try {
+    const { id } = req.params;
+    const usuarioDoc = await db.collection(USUARIOS).doc(id).get();
+    if (!usuarioDoc.exists || usuarioDoc.data().tipoUsuario !== 'paciente') {
+      return res.status(404).json({ erro: 'Paciente nao encontrado.' });
+    }
+
+    try {
+      await auth.deleteUser(id);
+    } catch (erro) {
+      if (erro.code !== 'auth/user-not-found') throw erro;
+    }
+
+    const agora = agoraIsoNoFuso();
+    const agendamentos = await db.collection(AGENDAMENTOS).where('pacienteId', '==', id).get();
+    const futuros = agendamentos.docs.filter((doc) => doc.data().status === 'confirmado' && doc.data().dataHora >= agora);
+
+    const lote = db.batch();
+    futuros.forEach((doc) => {
+      lote.update(doc.ref, {
+        status: 'cancelado',
+        canceladoEm: new Date().toISOString(),
+        motivoCancelamento: 'Paciente excluido pelo administrador.',
+      });
+      if (doc.data().disponibilidadeId) {
+        lote.update(db.collection(DISPONIBILIDADES).doc(doc.data().disponibilidadeId), { status: 'disponivel' });
+      }
+    });
+    lote.delete(db.collection(PACIENTES).doc(id));
+    lote.delete(db.collection(USUARIOS).doc(id));
+    await lote.commit();
+
+    res.json({ mensagem: 'Paciente excluido com sucesso.', agendamentosCancelados: futuros.length });
+  } catch (erro) {
+    console.error(erro);
+    res.status(500).json({ erro: 'Erro ao excluir paciente.' });
+  }
+}
+
 module.exports = {
   registrarPaciente,
   registrarContaEquipe,
   perfilAtual,
   atualizarPerfilPaciente,
   atualizarPacienteAdmin,
+  excluirPaciente,
   resolverLogin,
   listarPacientes,
 };
