@@ -28,8 +28,8 @@ async function medir(modelo) {
       }),
     }
   );
-  await resposta.text();
-  return { status: resposta.status, ms: Date.now() - inicio };
+  const texto = await resposta.text();
+  return { status: resposta.status, ms: Date.now() - inicio, texto };
 }
 
 async function main() {
@@ -47,8 +47,9 @@ async function main() {
     for (let i = 1; i <= RODADAS; i++) {
       const inicio = Date.now();
       try {
-        const { status, ms } = await medir(modelo);
-        console.log(`  tentativa ${i}: status ${status}, ${ms} ms`);
+        const { status, ms, texto } = await medir(modelo);
+        const motivo = status === 200 ? '' : ` | ${texto.replace(/\s+/g, ' ').slice(0, 150)}`;
+        console.log(`  tentativa ${i}: status ${status}, ${ms} ms${motivo}`);
       } catch {
         console.log(`  tentativa ${i}: sem resposta em ${Date.now() - inicio} ms`);
       }

@@ -52,7 +52,10 @@ async function chamarModelo(modelo, systemPrompt, mensagens, sinal) {
     }
   );
 
-  if (!resposta.ok) throw new Error(`${modelo} respondeu ${resposta.status}`);
+  if (!resposta.ok) {
+    const detalhe = await resposta.text();
+    throw new Error(`${modelo} respondeu ${resposta.status}: ${detalhe.replace(/\s+/g, ' ').slice(0, 200)}`);
+  }
   return resposta.json();
 }
 

@@ -1,16 +1,44 @@
 # Saude Recife - API (Backend)
 
 Projeto Integrador 3º Periodo &middot; Senac PE
-**1ª Entrega: PWA + Backend + Banco de Dados**
+**1ª Entrega: PWA + Backend + Banco de Dados** &middot; **2ª Entrega: mesma API, agora também usada pelo app mobile**
 
 **Integrantes:** Ivan Roberto, Timóteo Batista e Filipe José.
 
-Este repositorio contem apenas a API. O front-end (PWA) fica em um
-repositorio separado: [saude-recife-frontend](https://github.com/alvess29/saude-recife-frontend).
-Os dois precisam estar rodando ao mesmo tempo para o sistema funcionar.
+Este repositorio contem apenas a API. Os clientes ficam em repositorios separados:
+o PWA em [saude-recife-frontend](https://github.com/alvess29/saude-recife-frontend) e o
+app React Native em [saude-recife-app-mobile](https://github.com/alvess29/saude-recife-app-mobile).
+A API precisa estar rodando para qualquer um dos dois funcionar.
 
 Stack: **Node.js + Express** (API REST) e **Firebase** (Firestore como banco
 de dados e Firebase Authentication para login).
+
+---
+
+## Repositórios e READMEs do projeto
+
+O sistema é dividido em partes que se conectam. Cada uma tem o seu README:
+
+| Parte | O que é | Repositório | README |
+|---|---|---|---|
+| Backend | API REST (Node.js, Express, Firebase), usada pelo PWA e pelo app | [saude-recife-backend](https://github.com/alvess29/saude-recife-backend) | [`README.md`](README.md) (este) |
+| Frontend web (1ª entrega) | PWA em HTML, CSS e JavaScript | [saude-recife-frontend](https://github.com/alvess29/saude-recife-frontend) | [`frontend/README.md`](https://github.com/alvess29/saude-recife-frontend#readme) |
+| App mobile (2ª entrega) | App React Native com Expo, para os três perfis | [saude-recife-app-mobile](https://github.com/alvess29/saude-recife-app-mobile) | [`app-mobile/README.md`](https://github.com/alvess29/saude-recife-app-mobile#readme) |
+
+Os dois front-ends consomem a mesma API e o mesmo projeto Firebase. Para o sistema funcionar, o backend precisa estar rodando.
+
+## Divisão de responsabilidades (back-end)
+
+Baseada nos roteiros de explicação de código das duas entregas.
+
+| Integrante | 1ª entrega | 2ª entrega |
+|---|---|---|
+| **Ivan Roberto** | `middleware/auth.js`: `autenticar` e `permitir`, a segurança de toda a API (token, perfil, 401/403/404) | `modules/triagem/triagem.controller.js`: pré-triagem por IA com o Gemini (autor da pré-triagem). Também participou de outras partes do back-end e da exclusão de horários em lote (especificação e integração entre API, PWA e app) |
+| **Timóteo Batista** | `modules/agendamentos/agendamentos.controller.js`: criar, listar e cancelar agendamento, com transações do Firestore | Mesma regra de agendamento, consumida pelo app |
+| **Filipe José** | `utils/crudFactory.js`: fábrica de CRUD e exclusão lógica (soft delete) de clínicas, profissionais e especialidades | Mesma base, usada pelas telas de administrador do app |
+
+Os três trabalharam em conjunto na API, então a tabela mostra o arquivo que cada um apresenta, não o único trabalho de cada um. O front-end tem equipe e README próprios: [saude-recife-frontend](https://github.com/alvess29/saude-recife-frontend#readme) e [saude-recife-app-mobile](https://github.com/alvess29/saude-recife-app-mobile#readme).
+
 
 ---
 
@@ -63,6 +91,8 @@ navegador) tambem ficam neste repositorio.
 | Consulta de Clinicas/Profissionais/Especialidades | `GET /api/clinicas`, `/api/profissionais`, `/api/especialidades` |
 | Cadastro de Disponibilidade do Profissional | `POST /api/disponibilidades` (um horário) e `POST /api/disponibilidades/lote` (vários dias e horários de uma vez) |
 | Consulta de Horários Disponíveis | `GET /api/disponibilidades` (só mostra de hoje em diante; horários livres cujo início já passou, no fuso de Recife, ficam de fora, e `POST /api/agendamentos` recusa esses horários com `409`) |
+| Exclusao de horarios em lote | `POST /api/disponibilidades/remover-lote` (corpo `{ "ids": [...] }` ou `{ "profissionalId": "..." }`). O administrador remove horarios de qualquer profissional; o profissional so os proprios (`403` caso contrario). Horarios ja reservados nunca sao apagados e vem contados em `ignorados` na resposta |
+| Limpeza ao excluir profissional | `DELETE /api/profissionais/:id/permanente` tambem apaga os horarios livres do profissional (os reservados ficam, para manter o historico). `GET /api/disponibilidades` nao mostra ao paciente horarios de profissional removido ou desativado |
 | Pré-triagem de Sintomas por IA | `POST /api/triagem` |
 | Agendamento de Consulta | `POST /api/agendamentos` |
 | Cancelamento de Agendamento | `PATCH /api/agendamentos/:id/cancelar`. Pacientes só cancelam até 24 horas antes da consulta; depois disso a API responde `409`. O administrador pode cancelar a qualquer momento. `GET /api/agendamentos` devolve `podeCancelar` e `cancelavelAte` em cada item. O prazo fica em `ANTECEDENCIA_CANCELAMENTO_MINUTOS` (`agendamentoController.js`) |
